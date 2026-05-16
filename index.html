@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thi trực tuyến 90 giây mỗi câu</title>
+  <style>
+    :root{
+      --teal:#087b7a; --teal-dark:#066766; --blue:#1e88e5;
+      --orange:#f59e0b; --red:#dc2626; --bg:#eef2f7; --line:#d7e1ea;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; overflow:hidden; max-width:100%;}
+    body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#172033; overflow-x:hidden;}
+    button,input,select{font-family:inherit}
+
+    .top{height:92px;background:white;border-bottom:1px solid var(--line);padding:10px 18px}
+    .wrap{max-width:1280px;margin:auto}
+    .top h1{margin:0;color:#1788cc;font-size:34px;line-height:1;font-weight:900}
+    .bar{background:var(--teal);color:white;text-align:center;font-weight:bold;padding:4px;border-radius:2px;margin-top:6px;font-size:13px}
+
+    .layout{
+      height:calc(100vh - 92px);
+      max-width:1280px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 232px;
+      gap:12px;
+      padding:12px;
+      overflow:hidden;
+    }
+
+    .card{background:white;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.08);border:1px solid #e6edf4}
+    .main{height:100%;padding:18px;display:flex;flex-direction:column;overflow:hidden}
+    .qhead{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--teal);padding-bottom:10px;margin-bottom:12px;flex-shrink:0}
+    .qnum{background:var(--teal);color:#e7ff4e;font-weight:900;padding:7px 18px;border-radius:2px;font-size:17px}
+    .qpoints{color:#667085;font-size:14px}
+    .question{font-size:17px;line-height:1.55;margin-bottom:14px;flex-shrink:0;word-break:break-word;overflow-wrap:anywhere;}
+
+    .answers{flex:1;overflow:auto;padding-right:4px}
+    .option{display:flex;align-items:center;border:1px solid #d9e2ea;border-radius:8px;margin-bottom:10px;background:white;cursor:pointer;overflow:hidden}
+    .option:hover{background:#effafa}
+    .letter{background:var(--teal);color:white;font-weight:900;font-size:24px;min-width:52px;text-align:center;padding:11px}
+    .optionText{padding:13px;font-size:16px;line-height:1.45;word-break:break-word;overflow-wrap:anywhere;}
+    .option.active{border-color:var(--teal);box-shadow:0 0 0 2px rgba(8,123,122,.15)}
+    .option.active .letter{background:var(--teal-dark)}
+
+    .fillRow{display:flex;align-items:center;margin-top:40px;border-top:1px solid var(--teal);border-bottom:1px solid var(--teal);padding:18px 0}
+    .fillLabel{background:var(--teal);color:#e7ff4e;font-weight:900;font-size:21px;padding:20px;margin-right:14px;white-space:nowrap}
+    .fillInput{height:58px;font-size:20px;border:2px solid #111827;border-radius:6px;padding:0 14px;width:360px;max-width:100%;}
+
+    .tfrow{display:grid;grid-template-columns:minmax(0,1fr) 160px;align-items:center;border-bottom:1px solid #e5e7eb;padding:10px 0;gap:10px;font-size:15px}
+    .tfBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .tfBtns button{border:0;background:var(--teal);color:white;font-weight:900;font-size:17px;padding:10px;border-radius:4px;cursor:pointer;opacity:.65}
+    .tfBtns button.active{opacity:1;background:var(--teal-dark);outline:3px solid #facc15}
+
+    .nav{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;margin-top:12px;flex-shrink:0}
+    .btn{border:1px solid var(--teal);background:white;color:var(--teal);font-weight:900;border-radius:6px;padding:12px 16px;cursor:pointer;min-height:44px;}
+    .btn:hover{background:#effafa}
+    .submit{background:var(--teal);color:#ffff3b;min-width:170px}
+    .submit:hover{background:var(--teal-dark)}
+    .btn:disabled{opacity:.4;cursor:not-allowed}
+
+    .side{height:100%;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+    .timerTitle,.listTitle{background:var(--teal);color:white;text-align:center;font-weight:900;padding:8px;border-radius:6px 6px 0 0}
+    .time{font-size:34px;color:var(--orange);font-weight:900;text-align:center;padding:12px;background:white}
+    .time.danger{color:var(--red)}
+    .listCard{flex:1;overflow:hidden;display:flex;flex-direction:column}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:10px;overflow:auto}
+    .qbtn{border:1px solid var(--teal);background:white;color:var(--teal);font-weight:900;padding:10px 0;border-radius:4px;cursor:pointer;min-height:40px;}
+    .qbtn.answered{background:var(--teal);color:white}
+    .qbtn.current{background:var(--blue);color:white;border-color:var(--blue)}
+    .info{padding:10px;line-height:1.65;font-size:14px;flex-shrink:0}
+
+    .start{max-width:760px;margin:35px auto;padding:28px}
+    .start h2{margin-top:0;color:var(--teal);font-size:30px}
+    .formrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+    .formrow input,.formrow select{font-size:17px;padding:14px;border:1px solid #ccd6e0;border-radius:8px}
+    .startBtn{width:100%;background:var(--teal);color:white;font-weight:900;border:0;border-radius:8px;padding:16px;font-size:20px;cursor:pointer}
+
+    .result{max-width:850px;margin:35px auto;padding:30px}
+    .result h2{color:var(--teal);font-size:32px}
+    .resultGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .resultBox{border:1px solid #d9e2ea;border-radius:8px;padding:15px}
+
+    @media(max-width:900px){
+      html,body{overflow:auto}
+      .top{height:auto}
+      .layout{height:auto;grid-template-columns:1fr;overflow:visible}
+      .main{height:auto;min-height:620px;overflow:visible}
+      .side{height:auto;overflow:visible}
+      .listCard{max-height:360px}
+      .top h1{font-size:30px}
+      .tfrow{grid-template-columns:1fr}
+      .formrow{grid-template-columns:1fr}
+      .fillRow{display:block;margin-top:30px}
+      .fillInput{width:100%;min-width:0}
+      .fillLabel{display:inline-block;margin-bottom:10px}
+      .resultGrid{grid-template-columns:1fr}
+    }
+  
+    @media(max-width:600px){
+      .top{padding:8px 10px}
+      .top h1{font-size:26px}
+      .bar{font-size:12px;line-height:1.4}
+      .layout{padding:8px;gap:8px}
+      .main{padding:12px;min-height:auto}
+      .qhead{align-items:flex-start;gap:8px;flex-direction:column}
+      .qnum{font-size:16px;width:100%;text-align:center}
+      .question{font-size:16px;line-height:1.6}
+      .option{align-items:stretch}
+      .letter{font-size:20px;min-width:46px;display:flex;align-items:center;justify-content:center}
+      .optionText{font-size:15px;padding:12px}
+      .tfrow{font-size:15px}
+      .tfBtns button{min-height:46px;font-size:16px}
+      .fillRow{margin-top:16px;padding:14px 0}
+      .fillLabel{font-size:17px;padding:14px}
+      .fillInput{width:100%;height:56px;font-size:18px}
+      .nav{flex-direction:column;align-items:stretch}
+      .nav > div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .submit{width:100%;min-width:0}
+      .grid{grid-template-columns:repeat(5,1fr);gap:6px}
+      .time{font-size:30px;padding:10px}
+      .side{gap:8px}
+      .info{font-size:13px}
+      .start,.result{margin:12px;padding:18px}
+    }
+
+  
+    @media print {
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+      }
+      .top, .layout, .side, .main, .nav, .modalActions, button, select {
+        display: none !important;
+      }
+      #pdfReport {
+        display: block !important;
+        padding: 24px;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #111827;
+      }
+      #pdfReport h1 {
+        font-size: 22px;
+        margin: 0 0 8px;
+        color: #111827;
+      }
+      #pdfReport h2 {
+        font-size: 16px;
+        margin: 18px 0 8px;
+        border-bottom: 1px solid #d1d5db;
+        padding-bottom: 4px;
+      }
+      #pdfReport table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 8px 0 14px;
+        font-size: 12px;
+      }
+      #pdfReport th, #pdfReport td {
+        border: 1px solid #d1d5db;
+        padding: 6px;
+        vertical-align: top;
+      }
+      #pdfReport th {
+        background: #f3f4f6;
+      }
+      #pdfReport .ok {
+        color: #047857;
+        font-weight: bold;
+      }
+      #pdfReport .bad {
+        color: #b91c1c;
+        font-weight: bold;
+      }
+    }
+
+    #pdfReport {
+      display: none;
+    }
+
+  </style>
+
+<style id="fix-ui-style">
+body{
+  font-family: "Segoe UI", Arial, sans-serif !important;
+}
+
+button,
+.btn,
+.optionBtn,
+.nav button,
+.side button{
+  font-family: "Segoe UI", Arial, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px !important;
+}
+
+.optionBtn{
+  border-radius: 14px !important;
+  transition: all .15s ease !important;
+}
+
+.optionBtn:hover{
+  transform: translateY(-1px);
+}
+
+.optionBtn .key,
+.answerKey{
+  font-size: 22px !important;
+  font-weight: 800 !important;
+}
+
+input[type="text"]{
+  font-family: "Segoe UI", Arial, sans-serif !important;
+  font-size: 20px !important;
+  padding: 14px 16px !important;
+}
+
+#questionText{
+  line-height: 1.7 !important;
+}
+
+.qIndex,
+.questionNumber{
+  font-weight: 800 !important;
+}
+
+</style>
+
+
+<style id="pdf-button-final-style">
+#exportPdfBtn{
+  background:#0f8a83 !important;
+  color:#fff !important;
+  border:1px solid #0f8a83 !important;
+  border-radius:8px !important;
+  padding:14px 22px !important;
+  font-weight:800 !important;
+  font-size:16px !important;
+  letter-spacing:.3px !important;
+  cursor:pointer !important;
+}
+#exportPdfBtn:hover{
+  background:#0b706b !important;
+}
+@media print{
+  #exportPdfBtn{
+    display:none !important;
+  }
+}
+</style>
+
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    let state = {
+      started:false, finished:false, current:0, timeLeft:90,
+      name:"", sbd:"", examFile:"data/de01.js", exam:null,
+      answers:[], timer:null
+    };
+
+    function loadScript(src){
+      return new Promise((resolve,reject)=>{
+        const old=document.getElementById("exam-data-script");
+        if(old) old.remove();
+        window.EXAM_DATA=null;
+        const s=document.createElement("script");
+        s.id="exam-data-script";
+        s.src=src+"?v="+Date.now();
+        s.onload=()=>resolve(window.EXAM_DATA);
+        s.onerror=reject;
+        document.body.appendChild(s);
+      });
+    }
+
+    function normalize(v){
+      return String(v||"")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+        .replace(/đ/g,"d").replace(/Đ/g,"D")
+        .trim().toLowerCase().replace(/\s+/g," ");
+    }
+
+    function esc(v){
+      return String(v ?? "")
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    function fmt(s){
+      let m=Math.floor(s/60), ss=s%60;
+      return String(m).padStart(2,"0")+" : "+String(ss).padStart(2,"0");
+    }
+
+    function initAnswers(){
+      state.answers=state.exam.questions.map(q=>q.type==="tf"?[null,null,null,null]:"");
+    }
+
+    function isAnswered(q,a){
+      if(q.type==="mc") return a !== "";
+      if(q.type==="fill") return String(a||"").trim() !== "";
+      if(q.type==="tf") return Array.isArray(a) && a.some(x=>x!==null);
+      return false;
+    }
+
+    function scoreQ(q,a){
+      if(q.type==="mc") return a===q.answer ? q.points : 0;
+      if(q.type==="fill") return (q.answers||[]).map(normalize).includes(normalize(a)) ? q.points : 0;
+      if(q.type==="tf") return q.answers.reduce((sum,ans,i)=>sum+(a[i]===ans ? q.points/q.rows.length : 0),0);
+      return 0;
+    }
+
+    function totalPoints(){return state.exam.questions.reduce((s,q)=>s+q.points,0)}
+    function rawScore(){return state.exam.questions.reduce((s,q,i)=>s+scoreQ(q,state.answers[i]),0)}
+
+    function startTimer(){
+      clearInterval(state.timer);
+      state.timer=setInterval(()=>{
+        if(!state.started || state.finished) return;
+        state.timeLeft--;
+        if(state.timeLeft <= 0){
+          nextQuestion(true);
+          return;
+        }
+        updateSmallUI();
+      },1000);
+    }
+
+    function updateSmallUI(){
+      const t=document.getElementById("timer");
+      if(t){
+        t.textContent=fmt(state.timeLeft);
+        t.className="time"+(state.timeLeft<=10 ? " danger" : "");
+      }
+      const answered=document.getElementById("answeredCount");
+      if(answered){
+        answered.textContent=state.exam.questions.filter((q,i)=>isAnswered(q,state.answers[i])).length;
+      }
+      const q=state.exam.questions[state.current];
+      const btn=document.getElementById("qbtn_"+state.current);
+      if(btn && isAnswered(q,state.answers[state.current])){
+        btn.classList.add("answered");
+      }
+    }
+
+    function saveCurrentFill(){
+      const input=document.getElementById("fillInput");
+      if(input){
+        state.answers[state.current]=input.value;
+      }
+    }
+
+    function go(i){
+      saveCurrentFill();
+      if(i<0 || i>=state.exam.questions.length) return;
+      state.current=i;
+      state.timeLeft=state.exam.timePerQuestion || 90;
+      renderExam();
+      startTimer();
+    }
+
+    function nextQuestion(auto){
+      saveCurrentFill();
+      if(state.current < state.exam.questions.length-1) go(state.current+1);
+      else if(auto) submitExam(true);
+    }
+
+    function submitExam(force=false){
+      saveCurrentFill();
+      if(!force){
+        const ok = confirm("Bạn có chắc chắn muốn nộp bài không?");
+        if(!ok) return;
+      }
+      state.finished=true;
+      clearInterval(state.timer);
+      renderResult();
+    }
+
+    function setAnswer(v){
+      state.answers[state.current]=v;
+      renderExam();
+      startTimer();
+    }
+
+    function setTf(row,val){
+      state.answers[state.current][row]=val;
+      renderExam();
+      startTimer();
+    }
+
+    function fillChanged(el){
+      state.answers[state.current]=el.value;
+      updateSmallUI();
+    }
+
+    async function startExam(){
+      const name=document.getElementById("name").value.trim();
+      const sbd=document.getElementById("sbd").value.trim();
+      const file=document.getElementById("examSelect").value;
+      state.name=name;
+      state.sbd=sbd;
+      state.examFile=file;
+      try{
+        state.exam=await loadScript(file);
+      }catch(e){
+        alert("Không tải được file câu hỏi: "+file);
+        return;
+      }
+      initAnswers();
+      state.started=true;
+      state.finished=false;
+      state.current=0;
+      state.timeLeft=state.exam.timePerQuestion || 90;
+      renderExam();
+      startTimer();
+    }
+
+    const EXAM_GROUPS = [
+      { id: "1", label: "Nhóm 1: Đề 01 đến Đề 05", exams: [1,2,3,4,5] },
+      { id: "2", label: "Nhóm 2: Đề 06 đến Đề 10", exams: [6,7,8,9,10] },
+      { id: "3", label: "Nhóm 3: Đề 11 đến Đề 15", exams: [11,12,13,14,15] },
+      { id: "4", label: "Nhóm 4: Đề 16 đến Đề 20", exams: [16,17,18,19,20] },
+      { id: "5", label: "Nhóm 5: Đề 21 đến Đề 25", exams: [21,22,23,24,25] },
+      { id: "6", label: "Nhóm 6: Đề 26 đến Đề 30", exams: [26,27,28,29,30] },
+      { id: "7", label: "Nhóm 7: Đề 31 đến Đề 35", exams: [31,32,33,34,35] }
+    ];
+
+    function pad2(n){ return String(n).padStart(2,"0"); }
+
+    function updateExamSelect(){
+      const groupSelect=document.getElementById("groupSelect");
+      const examSelect=document.getElementById("examSelect");
+      if(!groupSelect || !examSelect) return;
+      const group=EXAM_GROUPS.find(g=>g.id===groupSelect.value) || EXAM_GROUPS[0];
+      examSelect.innerHTML=group.exams.map(n=>{
+        const code=pad2(n);
+        return `<option value="data/de${code}.js">Đề ${code} - Nhóm ${group.id}</option>`;
+      }).join("");
+    }
+
+    function renderStart(){
+      document.getElementById("app").innerHTML=`
+        <div class="card start">
+          <h2>Thi trực tuyến</h2>
+          <p>Chọn theo 2 bước: bước 1 chọn nhóm, bước 2 chọn đề. Nhập thông tin rồi bấm bắt đầu. Mỗi câu có 90 giây. Hết giờ tự chuyển câu tiếp theo.</p>
+          <p style='font-size:14px;color:#475467'>Câu điền khuyết: không phân biệt chữ hoa/thường, có thể gõ có dấu hoặc không dấu.</p>
+          <div class="formrow">
+            <input id="name" placeholder="Họ và tên">
+            <input id="sbd" placeholder="Số báo danh">
+          </div>
+          <div class="formrow">
+            <div>
+              <label for="groupSelect" style="display:block;font-weight:800;margin-bottom:6px;color:#087b7a">Bước 1: Chọn nhóm đề</label>
+              <select id="groupSelect" onchange="updateExamSelect()" style="width:100%">
+                <option value="1">Nhóm 1: Đề 01 đến Đề 05</option>
+                <option value="2">Nhóm 2: Đề 06 đến Đề 10</option>
+                <option value="3">Nhóm 3: Đề 11 đến Đề 15</option>
+                <option value="4">Nhóm 4: Đề 16 đến Đề 20</option>
+                <option value="5">Nhóm 5: Đề 21 đến Đề 25</option>
+                <option value="6">Nhóm 6: Đề 26 đến Đề 30</option>
+                <option value="7">Nhóm 7: Đề 31 đến Đề 35</option>
+              </select>
+            </div>
+            <div>
+              <label for="examSelect" style="display:block;font-weight:800;margin-bottom:6px;color:#087b7a">Bước 2: Chọn đề</label>
+              <select id="examSelect" style="width:100%"></select>
+            </div>
+          </div>
+          <button class="startBtn" onclick="startExam()">BẮT ĐẦU LÀM BÀI</button>
+        </div>`;
+      updateExamSelect();
+    }
+
+    function renderExam(){
+      const q=state.exam.questions[state.current];
+      const a=state.answers[state.current];
+      const n=state.exam.questions.length;
+      let answerHtml="";
+
+      if(q.type==="mc"){
+        answerHtml='<div class="answers">'+q.options.map((op,i)=>`
+          <div class="option ${a===i?'active':''}" onclick="setAnswer(${i})">
+            <div class="letter">${String.fromCharCode(65+i)}</div>
+            <div class="optionText">${esc(op)}</div>
+          </div>`).join("")+'</div>';
+      } else if(q.type==="fill"){
+        answerHtml=`
+          <div class="answers">
+            <div class="fillRow">
+              <div class="fillLabel">Câu trả lời</div>
+              <input id="fillInput" class="fillInput" value="${esc(a)}" oninput="fillChanged(this)" placeholder="Nhập câu trả lời">
+            </div>
+          </div>`;
+      } else if(q.type==="tf"){
+        answerHtml='<div class="answers">'+q.rows.map((r,i)=>`
+          <div class="tfrow">
+            <div>${esc(r)}</div>
+            <div class="tfBtns">
+              <button class="${a[i]===true?'active':''}" onclick="setTf(${i},true)">Đúng</button>
+              <button class="${a[i]===false?'active':''}" onclick="setTf(${i},false)">Sai</button>
+            </div>
+          </div>`).join("")+'</div>';
+      }
+
+      const list=state.exam.questions.map((qq,i)=>{
+        const cls=(i===state.current?'current':(isAnswered(qq,state.answers[i])?'answered':''));
+        return `<button id="qbtn_${i}" class="qbtn ${cls}" onclick="go(${i})">${i+1}</button>`;
+      }).join("");
+
+      const answered=state.exam.questions.filter((qq,i)=>isAnswered(qq,state.answers[i])).length;
+
+      document.getElementById("app").innerHTML=`
+        <div class="top">
+          <div class="wrap">
+            <h1>LÀM BÀI</h1>
+            <div class="bar">PHẦN THI: KTC - Câu hỏi: ${n} - Mỗi câu: ${state.exam.timePerQuestion||90} giây<br>Số báo danh: ${esc(state.sbd)||"---"} - ${esc(state.name)||"---"}</div>
+          </div>
+        </div>
+
+        <div class="layout">
+          <section class="card main">
+            <div class="qhead">
+              <div class="qnum">Câu hỏi: ${q.id}/${n}</div>
+              <div class="qpoints">Điểm câu này: ${q.points}</div>
+            </div>
+            <div class="question">${esc(q.text)}</div>
+            ${answerHtml}
+            <div class="nav">
+              <div>
+                <button class="btn" ${state.current===0?"disabled":""} onclick="go(state.current-1)">← CÂU TRƯỚC</button>
+                <button class="btn" ${state.current===n-1?"disabled":""} onclick="go(state.current+1)">CÂU SAU →</button>
+              </div>
+              <button class="btn submit" onclick="submitExam()">NỘP BÀI</button>
+            </div>
+          </section>
+
+          <aside class="side">
+            <div class="card">
+              <div class="timerTitle">Thời gian còn lại</div>
+              <div id="timer" class="time ${state.timeLeft<=10?'danger':''}">${fmt(state.timeLeft)}</div>
+            </div>
+            <div class="card listCard">
+              <div class="listTitle">Danh sách câu hỏi</div>
+              <div class="grid">${list}</div>
+            </div>
+            <div class="card info">
+              <b>Đã làm:</b> <span id="answeredCount">${answered}</span>/${n}<br>
+              <b>Tổng điểm:</b> ${totalPoints()}<br>
+              <b>Mỗi câu:</b> ${state.exam.timePerQuestion||90} giây
+            </div>
+          </aside>
+        </div>`;
+
+      const inp=document.getElementById("fillInput");
+      if(inp) inp.focus();
+    }
+
+    function renderResult(){
+      const total=totalPoints();
+      const raw=rawScore();
+      const score100=raw*100/total;
+      document.getElementById("app").innerHTML=`
+        <div class="card result">
+          <h2>Kết quả bài làm</h2>
+          <div style="margin-bottom:16px"><button class="btn" onclick="location.reload()">LÀM LẠI</button>
+          <button class="btn" id="exportPdfBtn" onclick="exportResultPdf()" style="margin-left:10px;">Xuất PDF kết quả</button></div>
+          <div class="resultGrid">
+            <div class="resultBox"><b>Họ tên:</b> ${esc(state.name)||"---"}</div>
+            <div class="resultBox"><b>Số báo danh:</b> ${esc(state.sbd)||"---"}</div>
+            <div class="resultBox"><b>Bộ đề:</b> ${esc(state.exam.title)}</div>
+            <div class="resultBox"><b>Điểm:</b> ${raw.toFixed(2)} / ${total}</div>
+            <div class="resultBox"><b>Quy đổi hệ 100:</b> ${score100.toFixed(2)}</div>
+            <div class="resultBox"><b>Số câu đã làm:</b> ${state.exam.questions.filter((q,i)=>isAnswered(q,state.answers[i])).length}/${state.exam.questions.length}</div>
+          </div>
+
+          ${(()=>{
+            let correct=[];
+            let wrong=[];
+            state.exam.questions.forEach((q,i)=>{
+              const sc=scoreQ(q,state.answers[i]);
+              if(sc >= q.points*0.999){
+                correct.push(i+1);
+              }else{
+                wrong.push(i+1);
+              }
+            });
+
+            return `
+              <div style="margin-top:24px;border-top:2px solid #d7e1ea;padding-top:20px">
+                <h3 style="color:#087b7a;margin-bottom:14px">Phân tích kết quả</h3>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                  <div class="resultBox">
+                    <b>Số câu đúng:</b> ${correct.length}<br><br>
+                    <div style="line-height:1.8">
+                      ${correct.length ? correct.join(", ") : "Không có"}
+                    </div>
+                  </div>
+
+                  <div class="resultBox">
+                    <b>Số câu sai:</b> ${wrong.length}<br><br>
+                    <div style="line-height:1.8;color:#dc2626;font-weight:bold">
+                      ${wrong.length ? wrong.join(", ") : "Không có"}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          })()}
+
+          <p></p>
+          <button class="btn submit" onclick="window.print()">IN KẾT QUẢ</button>
+        </div>`;
+    }
+
+    renderStart();
+  
+    function getUserAnswerText(q, userAns){
+      if(q.type === "mc"){
+        if(userAns === undefined || userAns === null) return "Chưa trả lời";
+        return (["A","B","C","D"][userAns] || "") + ". " + (q.options && q.options[userAns] ? q.options[userAns] : "");
+      }
+      if(q.type === "fill"){
+        return userAns ? String(userAns) : "Chưa trả lời";
+      }
+      if(q.type === "tf"){
+        if(!Array.isArray(userAns)) return "Chưa trả lời";
+        return userAns.map((v,i)=>`${String.fromCharCode(65+i)}: ${v===true?"Đúng":v===false?"Sai":"Chưa chọn"}`).join("; ");
+      }
+      return "";
+    }
+
+    function getCorrectAnswerText(q){
+      if(q.type === "mc"){
+        return (["A","B","C","D"][q.answer] || "") + ". " + (q.options && q.options[q.answer] ? q.options[q.answer] : "");
+      }
+      if(q.type === "fill"){
+        return Array.isArray(q.answers) ? q.answers[0] : "";
+      }
+      if(q.type === "tf"){
+        return q.answers.map((v,i)=>`${String.fromCharCode(65+i)}: ${v ? "Đúng" : "Sai"}`).join("; ");
+      }
+      return "";
+    }
+
+    function isQuestionCorrect(q, userAns){
+      if(q.type === "mc") return userAns === q.answer;
+      if(q.type === "fill"){
+        const ua = normalize(userAns || "");
+        return (q.answers || []).some(a => normalize(a) === ua);
+      }
+      if(q.type === "tf"){
+        if(!Array.isArray(userAns)) return false;
+        return q.answers.every((v,i)=>userAns[i] === v);
+      }
+      return false;
+    }
+
+    function buildPdfReportHtml(){
+      const now = new Date();
+      let score = 0;
+      let correctCount = 0;
+      let wrongRows = [];
+      let allRows = [];
+
+      state.exam.questions.forEach((q, idx) => {
+        const userAns = state.answers[idx];
+        const ok = isQuestionCorrect(q, userAns);
+        if(ok){
+          score += Number(q.points || 0);
+          correctCount++;
+        }
+        const row = {
+          id: q.id,
+          type: q.type === "mc" ? "Trắc nghiệm" : q.type === "tf" ? "Đúng/Sai" : "Điền khuyết",
+          points: q.points,
+          ok,
+          text: q.text,
+          user: getUserAnswerText(q, userAns),
+          correct: getCorrectAnswerText(q)
+        };
+        allRows.push(row);
+        if(!ok) wrongRows.push(row);
+      });
+
+      const title = (window.EXAM_DATA && window.EXAM_DATA.title) ? window.EXAM_DATA.title : "Kết quả bài thi";
+      const timeText = now.toLocaleString("vi-VN");
+      const percent = state.exam.questions.length ? Math.round((correctCount / state.exam.questions.length) * 100) : 0;
+
+      const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[m]));
+
+      const summary = `
+        <h1>PHIẾU KẾT QUẢ BÀI THI</h1>
+        <div><b>Bộ đề:</b> ${esc(title)}</div>
+        <div><b>Thời gian xuất:</b> ${esc(timeText)}</div>
+        <table>
+          <tr><th>Tổng số câu</th><th>Số câu đúng</th><th>Số câu sai/chưa trả lời</th><th>Điểm</th><th>Tỷ lệ đúng</th></tr>
+          <tr>
+            <td>${state.exam.questions.length}</td>
+            <td>${correctCount}</td>
+            <td>${state.exam.questions.length - correctCount}</td>
+            <td>${score}/100</td>
+            <td>${percent}%</td>
+          </tr>
+        </table>
+      `;
+
+      const wrongHtml = wrongRows.length ? `
+        <h2>Danh sách câu sai hoặc chưa trả lời</h2>
+        <table>
+          <tr><th>Câu</th><th>Loại</th><th>Nội dung</th><th>Bài làm</th><th>Đáp án đúng</th></tr>
+          ${wrongRows.map(r => `
+            <tr>
+              <td>${r.id}</td>
+              <td>${esc(r.type)}</td>
+              <td>${esc(r.text)}</td>
+              <td class="bad">${esc(r.user)}</td>
+              <td class="ok">${esc(r.correct)}</td>
+            </tr>
+          `).join("")}
+        </table>
+      ` : `<h2>Kết quả chi tiết</h2><p class="ok">Không có câu sai.</p>`;
+
+      const detailHtml = `
+        <h2>Chi tiết toàn bộ bài làm</h2>
+        <table>
+          <tr><th>Câu</th><th>Loại</th><th>Điểm</th><th>Kết quả</th><th>Bài làm</th><th>Đáp án đúng</th></tr>
+          ${allRows.map(r => `
+            <tr>
+              <td>${r.id}</td>
+              <td>${esc(r.type)}</td>
+              <td>${r.points}</td>
+              <td class="${r.ok ? "ok" : "bad"}">${r.ok ? "Đúng" : "Sai"}</td>
+              <td>${esc(r.user)}</td>
+              <td>${esc(r.correct)}</td>
+            </tr>
+          `).join("")}
+        </table>
+      `;
+
+      return summary + wrongHtml + detailHtml;
+    }
+
+    function exportResultPdf(){
+      const box = document.getElementById("pdfReport");
+      if(!box){
+        alert("Không tìm thấy vùng xuất PDF.");
+        return;
+      }
+      box.innerHTML = buildPdfReportHtml();
+      setTimeout(() => window.print(), 100);
+    }
+
+</script>
+  <div id="pdfReport"></div>
+<script id="nav-fix-script">
+document.addEventListener("click", function(e){
+  const t = e.target;
+  const txt = (t.innerText || "").trim();
+
+  if(txt.includes("CÂU SAU")){
+    setTimeout(()=>{
+      if(typeof renderQuestion === "function"){
+        renderQuestion();
+      }
+    },0);
+  }
+
+  if(txt.includes("CÂU TRƯỚC")){
+    setTimeout(()=>{
+      if(typeof renderQuestion === "function"){
+        renderQuestion();
+      }
+    },0);
+  }
+});
+</script>
+
+</body>
+</html>
